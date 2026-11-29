@@ -2533,7 +2533,7 @@
         method: 'GET',
         credentials: 'same-origin'
       });
-      if (!response.ok) throw new Error('HTTP ' + response.status);
+      if (!response.ok) throw new Error(await serverErrorText(response));
       const data = await response.json();
       const counts = data.message || {};
       const unitsEl = document.getElementById('badge-units');
@@ -2553,7 +2553,7 @@
         method: 'GET',
         credentials: 'same-origin'
       });
-      if (!response.ok) throw new Error('HTTP ' + response.status);
+      if (!response.ok) throw new Error(await serverErrorText(response));
       const data = await response.json();
       renderDashboard(data.message || {});
     } catch (err) {
@@ -2649,7 +2649,7 @@
         method: 'GET',
         credentials: 'same-origin'
       });
-      if (!response.ok) throw new Error('HTTP ' + response.status);
+      if (!response.ok) throw new Error(await serverErrorText(response));
       const data = await response.json();
       window.__allProperties = data.message || [];
       renderFilteredProperties();
@@ -2906,9 +2906,25 @@
       method: 'GET',
       credentials: 'same-origin'
     });
-    if (!response.ok) throw new Error('HTTP ' + response.status);
+    if (!response.ok) throw new Error(await serverErrorText(response));
     const data = await response.json();
     return data.message;
+  }
+
+  // Readable message from a failed Frappe call instead of a bare "HTTP 403".
+  async function serverErrorText(response) {
+    let msg = '';
+    try {
+      const d = await response.clone().json();
+      if (d._server_messages) {
+        msg = JSON.parse(d._server_messages).map(m => { try { return JSON.parse(m).message; } catch (e) { return m; } }).join(' ');
+      } else if (d.exception) {
+        msg = String(d.exception).split(':').slice(1).join(':').trim() || d.exception;
+      }
+    } catch (e) {}
+    msg = String(msg || '').replace(/<[^>]+>/g, '').trim();
+    if (response.status === 403) return msg || __('You do not have permission for this action.');
+    return msg || ('HTTP ' + response.status);
   }
 
   async function callCrmApi(method) {
@@ -2916,7 +2932,7 @@
       method: 'GET',
       credentials: 'same-origin'
     });
-    if (!response.ok) throw new Error('HTTP ' + response.status);
+    if (!response.ok) throw new Error(await serverErrorText(response));
     const data = await response.json();
     return data.message;
   }
@@ -2927,7 +2943,7 @@
       method: 'GET',
       credentials: 'same-origin'
     });
-    if (!response.ok) throw new Error('HTTP ' + response.status);
+    if (!response.ok) throw new Error(await serverErrorText(response));
     const data = await response.json();
     return data.message;
   }
@@ -4725,7 +4741,7 @@
         method: 'GET',
         credentials: 'same-origin'
       });
-      if (!response.ok) throw new Error('HTTP ' + response.status);
+      if (!response.ok) throw new Error(await serverErrorText(response));
       const data = await response.json();
       const d = data.message || {};
       window.__currentPropertyDetail = d;
