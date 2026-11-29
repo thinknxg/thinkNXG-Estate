@@ -284,3 +284,17 @@ matching document permission (submit or write), not only read.
 | `thinknxg_estate.thinknxg_estate.dashboard_chart_source.re_rent_arrears_ageing.re_rent_arrears_ageing.get` | Estate staff | GET/POST | — | `re_core.re_core.dashboard_chart_source.re_rent_arrears_ageing.re_rent_arrears_ageing.get` |
 | `thinknxg_estate.thinknxg_estate.dashboard_chart_source.re_rent_billed_vs_collected.re_rent_billed_vs_collected.get` | Estate staff | GET/POST | — | `re_core.re_core.dashboard_chart_source.re_rent_billed_vs_collected.re_rent_billed_vs_collected.get` |
 
+
+## thinkNXG Estate Marketplace (publishing and lead intake)
+
+Staff calls require System Manager, RE Manager, Property Manager, Leasing Manager or RE Sales Manager; `receive` accepts only requests signed with the installation's webhook secret. See `docs/MARKETPLACE.md`.
+
+| Endpoint | Access | HTTP | Description | Legacy path |
+|---|---|---|---|---|
+| `thinknxg_estate.marketplace.api.receive` | Public (guest) | POST only | Webhook from the marketplace (lead.created, listing.status_changed). HMAC verified, idempotent. | — |
+| `thinknxg_estate.marketplace.api.test_connection` | Logged-in user (checked in code) | POST only | — | — |
+| `thinknxg_estate.marketplace.api.publish` | Logged-in user (checked in code) | POST only | — | — |
+| `thinknxg_estate.marketplace.api.bulk_publish` | Logged-in user (checked in code) | POST only | — | — |
+| `thinknxg_estate.marketplace.api.unpublish` | Logged-in user (checked in code) | POST only | — | — |
+| `thinknxg_estate.marketplace.api.feature` | Logged-in user (checked in code) | POST only | — | — |
+| `thinknxg_estate.marketplace.api.publication_for` | Logged-in user (checked in code) | GET/POST | — | — |

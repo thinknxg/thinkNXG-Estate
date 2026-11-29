@@ -68,12 +68,18 @@ standard_portal_menu_items = [
 ]
 
 doctype_js = {
-	"Property": ["public/js/property_live_toggle.js", "public/js/estate_timeline.js"],
-	"Unit": "public/js/unit_lease_contract.js",
+	"Property": ["public/js/property_live_toggle.js", "public/js/estate_timeline.js", "public/js/property_marketplace.js"],
+	"Unit": ["public/js/unit_lease_contract.js", "public/js/property_marketplace.js"],
 	"RE Lead": "public/js/estate_timeline.js",
 	"RE Deal": "public/js/estate_timeline.js",
 	"Tenant": "public/js/estate_timeline.js",
 	"Property Owner": "public/js/estate_timeline.js",
+}
+
+# thinkNXG Estate Marketplace: bulk "Publish to marketplace" on the Property and Unit lists
+doctype_list_js = {
+	"Property": "public/js/marketplace_list.js",
+	"Unit": "public/js/marketplace_list.js",
 }
 
 # ----------------------------------------------------------------------------- permissions
@@ -109,8 +115,14 @@ doc_events = {
 		"on_update": "thinknxg_estate.portal.api.catalog.clear_cache",
 		"on_trash": "thinknxg_estate.portal.api.catalog.clear_cache",
 	},
-	"Property": {"on_update": "thinknxg_estate.portal.sync.sync_property_on_update"},
-	"Unit": {"on_update": "thinknxg_estate.portal.sync.sync_unit_on_update"},
+	"Property": {"on_update": [
+		"thinknxg_estate.portal.sync.sync_property_on_update",
+		"thinknxg_estate.marketplace.publisher.on_source_update",
+	]},
+	"Unit": {"on_update": [
+		"thinknxg_estate.portal.sync.sync_unit_on_update",
+		"thinknxg_estate.marketplace.publisher.on_source_update",
+	]},
 	"Site Visit": {"on_update": "thinknxg_estate.voice.events.on_site_visit_update"},
 	"RE Lead": {
 		"after_insert": "thinknxg_estate.voice.events.on_lead_insert",
@@ -120,7 +132,12 @@ doc_events = {
 
 # ----------------------------------------------------------------------------- scheduler
 scheduler_events = {
+	"cron": {
+		# thinkNXG Estate Marketplace: pull leads when push delivery is off or unreachable
+		"*/15 * * * *": ["thinknxg_estate.marketplace.leads.pull"],
+	},
 	"hourly": [
+		"thinknxg_estate.marketplace.publisher.retry_failed",
 		"thinknxg_estate.crm.tasks.lead_sla_escalation",
 		"thinknxg_estate.crm.tasks.site_visit_reminders",
 		"thinknxg_estate.voice.tasks.post_visit_feedback_prompts",
@@ -138,6 +155,8 @@ scheduler_events = {
 		# portal
 		"thinknxg_estate.core.listing_portal_api.listing_portal.check_saved_searches",
 		"thinknxg_estate.portal.sync.backfill_all",
+		# thinkNXG Estate Marketplace
+		"thinknxg_estate.marketplace.publisher.refresh_statuses",
 		# voice & AI
 		"thinknxg_estate.voice.tasks.nightly_scoring",
 		"thinknxg_estate.voice.tasks.refresh_thread_summaries",

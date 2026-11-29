@@ -44,7 +44,10 @@
   "loan_required",
   "notes",
   "matching_sb",
-  "matching_html"
+  "matching_html",
+  "marketplace_section",
+  "marketplace_lead_uid",
+  "marketplace_listing_url"
  ],
  "fields": [
   {
@@ -280,6 +283,28 @@
    "fieldname": "matching_html",
    "fieldtype": "HTML",
    "label": "Matching Properties"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "marketplace_section",
+   "fieldtype": "Section Break",
+   "label": "Marketplace"
+  },
+  {
+   "fieldname": "marketplace_lead_uid",
+   "fieldtype": "Data",
+   "label": "Marketplace Lead UID",
+   "no_copy": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "marketplace_listing_url",
+   "fieldtype": "Data",
+   "label": "Marketplace Listing",
+   "no_copy": 1,
+   "options": "URL",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 0,
@@ -287,7 +312,7 @@
  "issingle": 0,
  "istable": 0,
  "links": [],
- "modified": "2026-11-24 15:00:00.000000",
+ "modified": "2026-11-29 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Estate CRM",
  "name": "RE Lead",

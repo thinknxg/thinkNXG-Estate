@@ -20,11 +20,13 @@ def before_install():
 def after_install():
 	from thinknxg_estate.core import install as core_install
 	from thinknxg_estate.crm import install as crm_install
+	from thinknxg_estate.marketplace import setup as marketplace_setup
 	from thinknxg_estate.voice import install as voice_install
 
 	core_install.after_install()
 	crm_install.after_install()
 	voice_install.after_install()
+	marketplace_setup.after_install()
 
 
 def after_sync():
@@ -44,6 +46,10 @@ def after_migrate():
 	ensure_rent_item()
 	sync_naming_counters()
 	ensure_default_themes()
+
+	from thinknxg_estate.marketplace import setup as marketplace_setup
+
+	marketplace_setup.after_install()
 
 
 def ensure_default_themes():
