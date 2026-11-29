@@ -14972,3 +14972,451 @@ msgstr "🔧 تسجيل صيانة"
 msgid "🖨️ Export Summary PDF"
 msgstr "🖨️ تصدير ملخص PDF"
 
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:62
+msgid "API Secret"
+msgstr "المفتاح السري لواجهة البرمجة"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.js:6
+msgid "Account: {0}<br>Plan: {1}"
+msgstr "الحساب: {0}<br>الخطة: {1}"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_lead_link/marketplace_lead_link.json:61
+msgid "Added to an Existing Lead"
+msgstr "أُضيف إلى عميل محتمل موجود"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.json:81
+msgid "Auto Sync"
+msgstr "مزامنة تلقائية"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_lead_link/marketplace_lead_link.json:55
+msgid "Callback"
+msgstr "معاودة الاتصال"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:180
+msgid "Category Map"
+msgstr "ربط الفئات"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:175
+msgid "Category Mapping"
+msgstr "ربط الفئات"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.py:16
+msgid "Choose the property."
+msgstr "اختر العقار."
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.py:13
+msgid "Choose the unit to publish."
+msgstr "اختر الوحدة المراد نشرها."
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.js:5
+msgid "Connected"
+msgstr "متصل"
+
+#: thinknxg_estate/marketplace/api.py:71
+msgid "Connected to {0}"
+msgstr "متصل بـ {0}"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:40
+msgid "Connection"
+msgstr "الاتصال"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:90
+msgid "Connection Status"
+msgstr "حالة الاتصال"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:163
+msgid "Contact Person Email"
+msgstr "البريد الإلكتروني لمسؤول التواصل"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:158
+msgid "Contact Person Name"
+msgstr "اسم مسؤول التواصل"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:168
+msgid "Contact Person Phone"
+msgstr "هاتف مسؤول التواصل"
+
+#: thinknxg_estate/marketplace/client.py:53
+msgid "Could not reach the marketplace: {0}"
+msgstr "تعذّر الوصول إلى السوق: {0}"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:128
+msgid "Default Currency"
+msgstr "العملة الافتراضية"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:121
+msgid "Default Transaction Type"
+msgstr "نوع المعاملة الافتراضي"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.json:168
+msgid "Description Override"
+msgstr "وصف بديل"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_log/marketplace_connector_log.json:71
+msgid "Duration Ms"
+msgstr "المدة (ملي ثانية)"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_category_map/marketplace_category_map.json:17
+msgid "ERP Type"
+msgstr "النوع في نظام ERP"
+
+#: thinknxg_estate/marketplace/publisher.py:48
+msgid "Enable the marketplace connector first."
+msgstr "فعّل الربط مع السوق أولًا."
+
+#: thinknxg_estate/marketplace/client.py:34
+msgid "Enter the marketplace address and API keys first."
+msgstr "أدخل عنوان السوق ومفاتيح واجهة البرمجة أولًا."
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:108
+msgid "Entitlements"
+msgstr "الصلاحيات المتاحة"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.json:127
+msgid "Expires On"
+msgstr "ينتهي في"
+
+#: thinknxg_estate/public/js/property_marketplace.js:26
+msgid "Feature"
+msgstr "تمييز"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.json:121
+msgid "Featured Level"
+msgstr "مستوى التمييز"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:142
+msgid "Hide Exact Location"
+msgstr "إخفاء الموقع الدقيق"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_log/marketplace_connector_log.json:48
+msgid "Http Status"
+msgstr "حالة HTTP"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:72
+msgid "Installation ID"
+msgstr "معرّف التثبيت"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.json:203
+msgid "Last Error"
+msgstr "آخر خطأ"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:96
+msgid "Last Handshake On"
+msgstr "آخر اختبار اتصال في"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.json:186
+msgid "Last Payload Hash"
+msgstr "بصمة آخر بيانات مرسلة"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.json:179
+msgid "Last Synced On"
+msgstr "آخر مزامنة في"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:84
+msgid "Lead Delivery"
+msgstr "استلام العملاء المحتملين"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:152
+msgid "Lead Source for Marketplace Leads"
+msgstr "مصدر العملاء المحتملين القادمين من السوق"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_lead_link/marketplace_lead_link.json:54
+msgid "Lead Type"
+msgstr "نوع العميل المحتمل"
+
+#: thinknxg_estate/marketplace/leads.py:28
+msgid "Lead UID missing."
+msgstr "معرّف العميل المحتمل مفقود."
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.json:132
+msgid "Leave blank to use the ERP record."
+msgstr "اتركه فارغًا لاستخدام بيانات نظام ERP."
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:193
+msgid "Location Map"
+msgstr "ربط المواقع"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:188
+msgid "Location Mapping"
+msgstr "ربط المواقع"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:172
+msgid "Map ERP unit / property types to marketplace category slugs. Built-in defaults cover the standard types."
+msgstr "اربط أنواع الوحدات والعقارات في نظام ERP بفئات السوق. الإعدادات المدمجة تغطي الأنواع القياسية."
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:52
+msgid "Marketplace Address"
+msgstr "عنوان السوق"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_category_map/marketplace_category_map.json:24
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.json:163
+msgid "Marketplace Category (slug)"
+msgstr "فئة السوق (المعرّف)"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_category_map/marketplace_category_map.json:34
+msgid "Marketplace Category Map"
+msgstr "ربط فئات السوق"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_log/marketplace_connector_log.json:91
+msgid "Marketplace Connector Log"
+msgstr "سجل الربط مع السوق"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:203
+msgid "Marketplace Connector Settings"
+msgstr "إعدادات الربط مع السوق"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_lead_link/marketplace_lead_link.json:37
+msgid "Marketplace Lead"
+msgstr "عميل محتمل من السوق"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_lead_link/marketplace_lead_link.json:70
+msgid "Marketplace Lead Link"
+msgstr "رابط عميل السوق"
+
+#: thinknxg_estate/estate_crm/doctype/re_lead/re_lead.json:296
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_lead_link/marketplace_lead_link.json:22
+msgid "Marketplace Lead UID"
+msgstr "معرّف عميل السوق"
+
+#: thinknxg_estate/estate_crm/doctype/re_lead/re_lead.json:304
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_lead_link/marketplace_lead_link.json:42
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.json:102
+msgid "Marketplace Listing"
+msgstr "إعلان السوق"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_location_map/marketplace_location_map.json:40
+msgid "Marketplace Location Map"
+msgstr "ربط مواقع السوق"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_location_map/marketplace_location_map.json:30
+msgid "Marketplace Location Path"
+msgstr "مسار الموقع في السوق"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.json:224
+msgid "Marketplace Publication"
+msgstr "النشر في السوق"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.json:115
+msgid "Marketplace Status"
+msgstr "الحالة في السوق"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.json:108
+msgid "Marketplace Url"
+msgstr "رابط السوق"
+
+#: thinknxg_estate/marketplace/client.py:64
+msgid "Marketplace error {0}"
+msgstr "خطأ من السوق {0}"
+
+#: thinknxg_estate/marketplace/leads.py:66
+msgid "Marketplace visitor"
+msgstr "زائر السوق"
+
+#: thinknxg_estate/marketplace/leads.py:43
+msgid "Marketplace {0}: {1}"
+msgstr "السوق - {0}: {1}"
+
+#: thinknxg_estate/public/js/property_marketplace.js:17
+msgid "Marketplace: {0}"
+msgstr "السوق: {0}"
+
+#: thinknxg_estate/public/js/property_marketplace.js:24
+msgid "Marketplace: {0}{1}"
+msgstr "السوق: {0}{1}"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.json:209
+msgid "Moderation Notes"
+msgstr "ملاحظات المراجعة"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_lead_link/marketplace_lead_link.json:55
+msgid "More Information"
+msgstr "مزيد من المعلومات"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_log/marketplace_connector_log.json:59
+msgid "Nonce"
+msgstr "رمز الطلب الفريد"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.json:95
+msgid "Not Published"
+msgstr "غير منشور"
+
+#: thinknxg_estate/marketplace/publisher.py:17
+msgid "Only Units and Properties can be published."
+msgstr "يمكن نشر الوحدات والعقارات فقط."
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_log/marketplace_connector_log.json:33
+msgid "Operation"
+msgstr "العملية"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:185
+msgid "Optional. Map ERP city / area values to a marketplace location path (e.g. oman/muscat/qurum). Unmapped places are sent as country, city and area."
+msgstr "اختياري. اربط المدن والمناطق في نظام ERP بمسار موقع في السوق (مثل oman/muscat/qurum). الأماكن غير المربوطة تُرسل كدولة ومدينة ومنطقة."
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.json:135
+msgid "Overrides"
+msgstr "قيم بديلة"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.json:95
+msgid "Pending Review"
+msgstr "بانتظار المراجعة"
+
+#: thinknxg_estate/public/js/property_marketplace.js:27
+msgid "Placement (paid with featured credits)"
+msgstr "نوع الظهور (يُدفع من رصيد التمييز)"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:102
+msgid "Plan"
+msgstr "الخطة"
+
+#: thinknxg_estate/marketplace/leads.py:45
+msgid "Preferred viewing: {0} {1}"
+msgstr "موعد المعاينة المفضل: {0} {1}"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.json:145
+msgid "Price Override"
+msgstr "سعر بديل"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_log/marketplace_connector_log.json:53
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_lead_link/marketplace_lead_link.json:47
+msgid "Publication"
+msgstr "النشر"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.json:43
+msgid "Publish a"
+msgstr "نشر"
+
+#: thinknxg_estate/public/js/property_marketplace.js:20
+msgid "Publish for rent"
+msgstr "نشر للإيجار"
+
+#: thinknxg_estate/public/js/property_marketplace.js:21
+msgid "Publish for sale"
+msgstr "نشر للبيع"
+
+#: thinknxg_estate/public/js/marketplace_list.js:23
+msgid "Publish to marketplace (rent)"
+msgstr "النشر في السوق (إيجار)"
+
+#: thinknxg_estate/public/js/marketplace_list.js:24
+msgid "Publish to marketplace (sale)"
+msgstr "النشر في السوق (بيع)"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:115
+msgid "Publishing Defaults"
+msgstr "إعدادات النشر الافتراضية"
+
+#: thinknxg_estate/public/js/marketplace_list.js:15
+msgid "Publishing to thinkNXG Estate Marketplace…"
+msgstr "جارٍ النشر في سوق thinkNXG Estate…"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:85
+msgid "Pull"
+msgstr "سحب"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:85
+msgid "Push"
+msgstr "إرسال"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:85
+msgid "Push and Pull"
+msgstr "إرسال وسحب"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:133
+msgid "Push price, availability and photo changes of published properties as they are saved."
+msgstr "أرسل تغييرات السعر والتوفر والصور للعقارات المنشورة فور حفظها."
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:81
+msgid "Push: the marketplace sends each lead here as it arrives. Pull: this site collects leads every 15 minutes."
+msgstr "إرسال: يرسل السوق كل عميل محتمل فور وصوله. سحب: يجمع هذا الموقع العملاء المحتملين كل 15 دقيقة."
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_lead_link/marketplace_lead_link.json:30
+msgid "Re Lead"
+msgstr "عميل محتمل عقاري"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_lead_link/marketplace_lead_link.json:55
+msgid "Rental Application"
+msgstr "طلب إيجار"
+
+#: thinknxg_estate/public/js/marketplace_list.js:10
+msgid "Select the records to publish."
+msgstr "حدد السجلات المراد نشرها."
+
+#: thinknxg_estate/public/js/marketplace_list.js:19
+msgid "Sent {0} records. Accepted: {1}. Failed: {2}."
+msgstr "تم إرسال {0} سجلات. المقبولة: {1}. الفاشلة: {2}."
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_log/marketplace_connector_log.json:42
+msgid "Success"
+msgstr "نجاح"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.json:174
+msgid "Sync"
+msgstr "مزامنة"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.json:192
+msgid "Sync Attempts"
+msgstr "محاولات المزامنة"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:136
+msgid "Sync Changes Automatically"
+msgstr "مزامنة التغييرات تلقائيًا"
+
+#: thinknxg_estate/public/js/property_marketplace.js:20
+msgid "Sync now"
+msgstr "مزامنة الآن"
+
+#: thinknxg_estate/public/js/property_marketplace.js:29
+msgid "Take this off the marketplace?"
+msgstr "إزالة هذا من السوق؟"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.js:3
+msgid "Test connection"
+msgstr "اختبار الاتصال"
+
+#: thinknxg_estate/marketplace/client.py:37
+msgid "The API secret is missing."
+msgstr "المفتاح السري لواجهة البرمجة مفقود."
+
+#: thinknxg_estate/marketplace/leads.py:63
+msgid "The marketplace lead has no usable phone or email."
+msgstr "لا يحتوي عميل السوق على هاتف أو بريد إلكتروني صالح."
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.py:21
+msgid "This record is already published by {0}."
+msgstr "هذا السجل منشور بالفعل عبر {0}."
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.json:140
+msgid "Title Override"
+msgstr "عنوان بديل"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.json:74
+msgid "Transaction Type"
+msgstr "نوع المعاملة"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.json:95
+msgid "Unpublished"
+msgstr "غير منشور"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:125
+msgid "Used when the company has no default currency."
+msgstr "تُستخدم عندما لا تكون للشركة عملة افتراضية."
+
+#: thinknxg_estate/public/js/property_marketplace.js:23
+msgid "View on marketplace"
+msgstr "عرض في السوق"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_lead_link/marketplace_lead_link.json:55
+msgid "Viewing Request"
+msgstr "طلب معاينة"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_publication/marketplace_publication.json:215
+msgid "Warnings"
+msgstr "تحذيرات"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:67
+msgid "Webhook Secret"
+msgstr "المفتاح السري لإشعارات الويب"
+
+#: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:49
+msgid "e.g. https://market.example.com"
+msgstr "مثال: https://market.example.com"
