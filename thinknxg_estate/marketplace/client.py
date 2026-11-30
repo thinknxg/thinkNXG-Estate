@@ -42,8 +42,14 @@ def call(endpoint, body=None, nonce=None, publication=None):
 	headers["X-TNXG-Connector-Version"] = __version__
 	started = time.monotonic()
 	try:
-		r = requests.post(url, data=data, headers=headers, timeout=TIMEOUT)
+		# never follow redirects: a 301/302 turns the POST into a GET (and breaks the signed path)
+		r = requests.post(url, data=data, headers=headers, timeout=TIMEOUT, allow_redirects=False)
 		status = r.status_code
+		if 300 <= status < 400:
+			where = cstr(r.headers.get("Location"))[:200]
+			_log(endpoint, "Failed", status, publication, nonce, started, "Redirected to " + where)
+			raise HubError(status, "redirect", _("The marketplace address redirects to {0}. Enter that exact address "
+			               "(including https:// and the correct www/non-www form) in Marketplace Connector Settings.").format(where))
 		try:
 			payload = r.json()
 		except ValueError:
