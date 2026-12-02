@@ -216,6 +216,7 @@ def get_dashboard_stats():
         {
             "status": ["in", ["Active", "Expiring"]],
             "end_date": ["between", [today(), upcoming_limit]],
+            "renewed_to": ["is", "not set"],
         },
     )
 
@@ -1861,6 +1862,28 @@ def get_lease_for_termination(name, property=None, unit=None):
 
 @frappe.whitelist()
 @staff_only
+def get_lease_renewal_preview(name, start_date=None, end_date=None, increase_type=None, increase_value=0,
+                              security_deposit_amount=None, carry_over_deposit=1):
+    """Dates, re-based charges, rent increase and deposit a renewal of this lease would have."""
+    return frappe.get_doc("Lease Contract", name).get_renewal_preview(
+        start_date=start_date, end_date=end_date, increase_type=increase_type, increase_value=increase_value,
+        security_deposit_amount=security_deposit_amount, carry_over_deposit=carry_over_deposit)
+
+
+@frappe.whitelist()
+@staff_only
+def renew_lease_contract(name, start_date=None, end_date=None, increase_type=None, increase_value=0,
+                         security_deposit_amount=None, carry_over_deposit=1):
+    """Create the Draft renewal of a lease (linked both ways). Submit the draft to generate its schedule."""
+    doc = frappe.get_doc("Lease Contract", name)
+    new = doc.renew(start_date=start_date, end_date=end_date, increase_type=increase_type,
+                    increase_value=increase_value, security_deposit_amount=security_deposit_amount,
+                    carry_over_deposit=carry_over_deposit)
+    return {"name": new, "renewed_from": name}
+
+
+@frappe.whitelist()
+@staff_only
 def reverse_lease_termination(name, reason=None):
     """Cancel a termination and the settlement documents it created."""
     doc = frappe.get_doc("Lease Contract", name)
@@ -2063,7 +2086,7 @@ def get_lease_contracts_list(source="Admin"):
         fields=["name", "tenant", "unit", "property", "status", "docstatus",
                 "start_date", "end_date", "total_contract_value", "payment_frequency",
                 "rent_schedule", "security_deposit", "request_source", "company",
-                "security_deposit_amount"],
+                "security_deposit_amount", "renewed_from", "renewed_to"],
         order_by="modified desc",
         limit_page_length=200,
     )

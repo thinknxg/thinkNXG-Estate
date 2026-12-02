@@ -107,8 +107,13 @@ def mark_overdue_installments():
 # ------------------------------------------------------------------ lease expiry
 
 def lease_expiry_pipeline():
+    from thinknxg_estate.core import lease_renewal
+
     settings = frappe.get_single("Property Settings")
     today = getdate(nowdate())
+
+    # renewals whose start date has arrived take over from the lease they renew
+    lease_renewal.activate_renewals(today)
 
     # Active -> Expiring
     flag_from = add_days(today, int(settings.expiring_flag_days or 90))
@@ -122,7 +127,7 @@ def lease_expiry_pipeline():
     todo_from = add_days(today, int(settings.renewal_todo_days or 60))
     for lease in frappe.get_all("Lease Contract",
                                 filters={"docstatus": 1, "status": "Expiring",
-                                         "end_date": ["<=", todo_from]},
+                                         "end_date": ["<=", todo_from], "renewed_to": ["is", "not set"]},
                                 fields=["name", "tenant_name", "end_date", "owner"]):
         if not frappe.db.exists("ToDo", {"reference_type": "Lease Contract",
                                          "reference_name": lease.name, "status": "Open"}):
@@ -132,7 +137,7 @@ def lease_expiry_pipeline():
                 "reference_name": lease.name,
                 "allocated_to": lease.owner,
                 "date": lease.end_date,
-                "description": _("Renewal follow-up: lease {0} ({1}) ends {2}").format(
+                "description": _("Renewal follow-up: lease {0} ({1}) ends {2}. Open the lease and use Renew.").format(
                     lease.name, lease.tenant_name, lease.end_date),
             }).insert(ignore_permissions=True)
 
@@ -141,9 +146,19 @@ def lease_expiry_pipeline():
                                 filters={"docstatus": 1,
                                          "status": ["in", ["Active", "Expiring"]],
                                          "end_date": ["<", today]},
-                                fields=["name", "unit"]):
+                                fields=["name", "unit", "property"]):
+        successor = lease_renewal.pending_successor(lease.name)
+        if successor:
+            # a renewal is submitted but has not started yet: the lease is Renewed, the unit waits for it
+            frappe.db.set_value("Lease Contract", lease.name, "status", "Renewed")
+            if lease.unit:
+                frappe.db.set_value("Unit", lease.unit, {"status": "Reserved", "current_lease": None})
+            continue
         frappe.db.set_value("Lease Contract", lease.name, "status", "Expired")
-        frappe.db.set_value("Unit", lease.unit, {"status": "Vacant", "current_lease": None})
+        if lease.unit:
+            frappe.db.set_value("Unit", lease.unit, {"status": "Vacant", "current_lease": None})
+        else:
+            frappe.db.set_value("Property", lease.property, "current_lease", None)
 
 
 # ------------------------------------------------------------------ document expiry

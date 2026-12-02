@@ -1,5 +1,13 @@
 frappe.ui.form.on("Lease Contract", {
 refresh(frm) {
+if (frm.doc.renewed_to) {
+	frm.add_custom_button(__("View Renewal"), () => frappe.set_route("Form", "Lease Contract", frm.doc.renewed_to));
+} else if (frm.doc.docstatus === 1 && ["Active", "Expiring", "Expired"].includes(frm.doc.status)) {
+	frm.add_custom_button(__("Renew"), () => thinknxg_renew_dialog(frm)).addClass("btn-primary");
+}
+if (frm.doc.renewed_from) {
+	frm.dashboard.add_comment(__("Renewal of {0}", [`<a href="/desk/lease-contract/${frm.doc.renewed_from}">${frm.doc.renewed_from}</a>`]), "blue", true);
+}
 if (frm.doc.docstatus === 1 && ["Active", "Expiring"].includes(frm.doc.status)) {
 frm.add_custom_button(__("Terminate"), () => {
 	// Opens the Terminate Lease page with Property, Unit and Lease Contract taken from this record
@@ -189,4 +197,54 @@ indicator: "green",
 });
 },
 });
+}
+
+
+function thinknxg_renew_dialog(frm) {
+	let busy = false;
+	const args = () => ({
+		start_date: d.get_value("start_date"), end_date: d.get_value("end_date"),
+		increase_type: d.get_value("increase_type"), increase_value: flt(d.get_value("increase_value")),
+		security_deposit_amount: d.get_value("security_deposit_amount"),
+		carry_over_deposit: d.get_value("carry_over_deposit") ? 1 : 0,
+	});
+	const preview = () => {
+		if (busy) return;
+		frm.call("get_renewal_preview", args()).then(r => {
+			const t = r.message, f = (v) => format_currency(v || 0, t.currency);
+			d.fields_dict.preview_html.$wrapper.html(`<table class="table table-bordered table-sm"><tbody>
+				<tr><td>${__("Term")}</td><td class="text-right">${t.start_date} → ${t.end_date} (${t.duration_months} ${__("months")})</td></tr>
+				<tr><td>${__("Previous annual rent")}</td><td class="text-right">${f(t.previous_annual_rent)}</td></tr>
+				<tr><td>${__("New annual rent")}</td><td class="text-right"><b>${f(t.annual_rent)}</b> (${t.increase_percent}%)</td></tr>
+				<tr><td>${__("Total contract value")}</td><td class="text-right">${f(t.total_contract_value)}</td></tr>
+				<tr><td>${__("Security deposit")}</td><td class="text-right">${f(t.deposit.amount)} ${t.deposit.carry_over ? __("(carried over)") : __("(new)")}</td></tr>
+				</tbody></table>`);
+			if (d.get_value("security_deposit_amount") === undefined || d.get_value("security_deposit_amount") === null) {
+				busy = true; d.set_value("security_deposit_amount", t.deposit.amount); busy = false;
+			}
+		}).catch(() => d.fields_dict.preview_html.$wrapper.html(""));
+	};
+	const d = new frappe.ui.Dialog({
+		title: __("Renew Lease {0}", [frm.doc.name]),
+		fields: [
+			{ fieldname: "start_date", fieldtype: "Date", label: __("New Start Date"), default: frappe.datetime.add_days(frm.doc.end_date, 1), reqd: 1, change: preview },
+			{ fieldname: "end_date", fieldtype: "Date", label: __("New End Date"), change: preview,
+			  description: __("Leave empty to renew for the same duration.") },
+			{ fieldname: "cb1", fieldtype: "Column Break" },
+			{ fieldname: "increase_type", fieldtype: "Select", label: __("Rent Increase"), options: "Percent\nAmount", default: "Percent", change: preview },
+			{ fieldname: "increase_value", fieldtype: "Float", label: __("Increase Value"), default: 0, change: preview,
+			  description: __("Percent, or a fixed amount per year. Negative for a decrease.") },
+			{ fieldname: "dep_sb", fieldtype: "Section Break", label: __("Security Deposit") },
+			{ fieldname: "carry_over_deposit", fieldtype: "Check", label: __("Carry Over Held Deposit"), default: 1, change: preview },
+			{ fieldname: "security_deposit_amount", fieldtype: "Currency", label: __("Deposit Amount"), change: preview },
+			{ fieldname: "pv_sb", fieldtype: "Section Break" },
+			{ fieldname: "preview_html", fieldtype: "HTML" },
+		],
+		primary_action_label: __("Create Renewal Draft"),
+		primary_action() {
+			frm.call("renew", args()).then(r => { d.hide(); frappe.set_route("Form", "Lease Contract", r.message); });
+		},
+	});
+	d.show();
+	preview();
 }

@@ -39,6 +39,14 @@
   "gen_sb",
   "rent_schedule",
   "security_deposit",
+  "renewal_sb",
+  "renewed_from",
+  "renewed_to",
+  "carry_over_deposit",
+  "renewal_col",
+  "previous_annual_rent",
+  "rent_increase_percent",
+  "rent_increase_amount",
   "term_notes_sb",
   "terms",
   "termination_sb",
@@ -275,6 +283,67 @@
    "read_only": 1
   },
   {
+   "fieldname": "renewal_sb",
+   "fieldtype": "Section Break",
+   "label": "Renewal",
+   "collapsible": 1,
+   "depends_on": "eval:doc.renewed_from||doc.renewed_to"
+  },
+  {
+   "fieldname": "renewed_from",
+   "fieldtype": "Link",
+   "label": "Renewed From",
+   "options": "Lease Contract",
+   "read_only": 1,
+   "no_copy": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "renewed_to",
+   "fieldtype": "Link",
+   "label": "Renewed To",
+   "options": "Lease Contract",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "carry_over_deposit",
+   "fieldtype": "Check",
+   "label": "Carry Over Security Deposit",
+   "no_copy": 1,
+   "depends_on": "eval:doc.renewed_from",
+   "read_only_depends_on": "eval:doc.docstatus==1",
+   "description": "Keep the deposit held for the previous lease instead of collecting a new one"
+  },
+  {
+   "fieldname": "renewal_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "previous_annual_rent",
+   "fieldtype": "Currency",
+   "label": "Previous Annual Rent",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "eval:doc.renewed_from"
+  },
+  {
+   "fieldname": "rent_increase_percent",
+   "fieldtype": "Percent",
+   "label": "Rent Increase %",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "eval:doc.renewed_from"
+  },
+  {
+   "fieldname": "rent_increase_amount",
+   "fieldtype": "Currency",
+   "label": "Annual Rent Increase",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "eval:doc.renewed_from"
+  },
+  {
    "collapsible": 1,
    "fieldname": "term_notes_sb",
    "fieldtype": "Section Break",
@@ -369,7 +438,7 @@
  ],
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-29 18:00:00.000000",
+ "modified": "2026-12-02 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Estate Leasing",
  "name": "Lease Contract",

@@ -16,9 +16,16 @@ class LeaseContract(Document):
         self._set_company()
         self._validate_dates()
         self._validate_unit()
+        self._validate_renewal()
         self._compute_totals()
         target = self.unit or self.property
         self.title = f"{self.tenant_name or self.tenant} @ {target}"
+
+    def _validate_renewal(self):
+        if self.renewed_from and self.docstatus == 0:
+            from thinknxg_estate.core import lease_renewal
+
+            lease_renewal.validate_link(self)
 
     def _set_company(self):
         if not self.company and self.property:
@@ -48,7 +55,8 @@ class LeaseContract(Document):
             self._validate_no_duplicate_draft()
             return
         status, current = frappe.db.get_value("Unit", self.unit, ["status", "current_lease"])
-        if self.docstatus == 0 and status not in ("Vacant", "Reserved") and current != self.name:
+        if self.docstatus == 0 and status not in ("Vacant", "Reserved") and current != self.name \
+                and not (self.renewed_from and current == self.renewed_from):
             frappe.throw(_("Unit {0} is {1}. Only Vacant or Reserved units can be leased.")
                          .format(self.unit, status))
         self._validate_no_duplicate_draft()
@@ -92,17 +100,32 @@ class LeaseContract(Document):
 
     # ------------------------------------------------------------ submit
     def on_submit(self):
+        from thinknxg_estate.core import lease_renewal
+
         self.db_set("status", "Active")
-        if self.unit:
-            frappe.db.set_value("Unit", self.unit,
-                                {"status": "Occupied", "current_lease": self.name})
-        else:
-            frappe.db.set_value("Property", self.property, "current_lease", self.name)
+        took_over = True
+        if self.renewed_from:
+            lease_renewal.validate_link(self)
+            took_over = lease_renewal.on_submit(self)  # old lease keeps the unit until the renewal starts
+        if took_over:
+            if self.unit:
+                frappe.db.set_value("Unit", self.unit,
+                                    {"status": "Occupied", "current_lease": self.name})
+            else:
+                frappe.db.set_value("Property", self.property, "current_lease", self.name)
+        elif self.unit and frappe.db.get_value("Unit", self.unit, "status") == "Vacant":
+            frappe.db.set_value("Unit", self.unit, "status", "Reserved")
         schedule = self._create_rent_schedule()
         self.db_set("rent_schedule", schedule.name)
         if flt(self.security_deposit_amount) > 0:
-            deposit = self._create_security_deposit()
-            self.db_set("security_deposit", deposit.name)
+            carried = lease_renewal.carry_deposit(self) if self.renewed_from else None
+            if carried:
+                self.db_set("security_deposit", carried)
+            else:
+                deposit = self._create_security_deposit()
+                self.db_set("security_deposit", deposit.name)
+                if self.renewed_from:
+                    lease_renewal.flag_uncarried_deposit(self)
         if frappe.db.get_single_value("Property Settings", "auto_create_pdcs"):
             self._draft_pdcs(schedule)
 
@@ -184,12 +207,27 @@ class LeaseContract(Document):
             frappe.db.set_value("Rent Installment", row.name, "pdc", pdc.name)
 
     # ------------------------------------------------------------ cancel
+    def on_trash(self):
+        from thinknxg_estate.core import lease_renewal
+
+        lease_renewal.on_cancel_or_trash(self)
+
+    def before_cancel(self):
+        from thinknxg_estate.core import lease_renewal
+
+        lease_renewal.return_carried_deposit(self)
+
     def on_cancel(self):
+        from thinknxg_estate.core import lease_renewal
+
         self.db_set("status", "Terminated")
-        if self.unit:
+        # a renewal that has not started must not vacate the unit its predecessor still occupies
+        holder = frappe.db.get_value("Unit", self.unit, "current_lease") if self.unit else self.name
+        if self.unit and holder in (None, "", self.name):
             frappe.db.set_value("Unit", self.unit, {"status": "Vacant", "current_lease": None})
-        else:
+        elif not self.unit:
             frappe.db.set_value("Property", self.property, "current_lease", None)
+        lease_renewal.on_cancel_or_trash(self)
         self._flag_security_deposit(_("was cancelled"))
         if self.rent_schedule:
             frappe.db.set_value("Rent Schedule", self.rent_schedule, "status", "Cancelled")
@@ -249,7 +287,8 @@ class LeaseContract(Document):
             ls.stamp(self, settlement, created, mode_of_payment, end, pd)
             if self.unit:
                 unit_status = "Reserved" if reasons == "New Contract" else "Vacant"
-                frappe.db.set_value("Unit", self.unit, {"status": unit_status, "current_lease": None})
+                if frappe.db.get_value("Unit", self.unit, "current_lease") in (None, "", self.name):
+                    frappe.db.set_value("Unit", self.unit, {"status": unit_status, "current_lease": None})
             else:
                 frappe.db.set_value("Property", self.property, "current_lease", None)
             # installments after the end date that were never invoiced simply stop
@@ -276,6 +315,29 @@ class LeaseContract(Document):
             parts.append(reason)
         self.add_comment("Comment", _("Terminated: {0}").format(" | ".join(parts)))
         return self.status
+
+    @frappe.whitelist()
+    @requires_permission("write")
+    def get_renewal_preview(self, start_date=None, end_date=None, increase_type=None, increase_value=0,
+                            security_deposit_amount=None, carry_over_deposit=1):
+        """What a renewal would contain (dates, re-based charges, rent increase, deposit); creates nothing."""
+        from thinknxg_estate.core import lease_renewal
+
+        lease_renewal.check_renewable(self)
+        return lease_renewal.build_renewal_terms(self, start_date, end_date, increase_type, increase_value,
+                                                 security_deposit_amount, carry_over_deposit)
+
+    @frappe.whitelist()
+    @requires_permission("write")
+    def renew(self, start_date=None, end_date=None, increase_type=None, increase_value=0,
+              security_deposit_amount=None, carry_over_deposit=1):
+        """Draft the renewal of this lease, linked both ways. Submit the draft to generate its schedule."""
+        from thinknxg_estate.core import lease_renewal
+
+        return lease_renewal.create_renewal(self, start_date=start_date, end_date=end_date,
+                                            increase_type=increase_type, increase_value=increase_value,
+                                            security_deposit_amount=security_deposit_amount,
+                                            carry_over_deposit=carry_over_deposit)
 
     @frappe.whitelist()
     def reverse_termination(self, reason=None):

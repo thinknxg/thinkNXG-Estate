@@ -4045,9 +4045,78 @@
     try { history.replaceState(null, '', '?screen=terminate_lease&lease=' + encodeURIComponent(leaseName)); } catch (e) {}
   }
 
+
+  // ---- Lease renewal -------------------------------------------------------
+  let _renewLease = null;
+  async function openRenewLease(name) {
+    _renewLease = name;
+    let t;
+    try { t = await callApiWithParams('re_core', 'get_lease_renewal_preview', { name }); }
+    catch (err) { alert(err.message); return; }
+    document.getElementById('renew-lease-overlay')?.remove();
+    const el = document.createElement('div');
+    el.id = 'renew-lease-overlay';
+    el.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;';
+    el.innerHTML = `<div style="background:var(--surface,#fff);color:inherit;border-radius:10px;padding:24px;width:min(520px,94vw);max-height:90vh;overflow:auto;">
+      <h3 style="margin:0 0 4px;">${__('Renew Lease')} ${name}</h3>
+      <div style="opacity:.7;margin-bottom:14px;">${t.tenant_name || ''} · ${t.unit || t.property || ''}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <label>${__('New Start Date')}<input id="rn-start" type="date" class="form-control" value="${t.start_date}"></label>
+        <label>${__('New End Date')}<input id="rn-end" type="date" class="form-control" value="${t.end_date}"></label>
+        <label>${__('Rent Increase')}<select id="rn-type" class="form-control"><option>Percent</option><option>Amount</option></select></label>
+        <label>${__('Increase Value')}<input id="rn-val" type="number" step="any" class="form-control" value="0"></label>
+        <label>${__('Deposit Amount')}<input id="rn-dep" type="number" step="any" class="form-control" value="${t.deposit.amount}"></label>
+        <label style="display:flex;align-items:end;gap:6px;"><input id="rn-carry" type="checkbox" ${t.deposit.carry_over ? 'checked' : ''} ${t.deposit.carry_possible ? '' : 'disabled'}> ${__('Carry over held deposit')}</label>
+      </div>
+      <div id="rn-preview" style="margin:14px 0;"></div>
+      <div id="rn-err" style="color:var(--red);margin-bottom:8px;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn btn-ghost" onclick="document.getElementById('renew-lease-overlay').remove()">${__('Cancel')}</button>
+        <button class="btn btn-primary" onclick="createLeaseRenewal()">${__('Create Renewal Draft')}</button>
+      </div></div>`;
+    document.body.appendChild(el);
+    ['rn-start', 'rn-end', 'rn-type', 'rn-val', 'rn-dep', 'rn-carry'].forEach(id =>
+      document.getElementById(id).addEventListener('change', refreshRenewPreview));
+    refreshRenewPreview(t);
+  }
+
+  function renewParams() {
+    return {
+      start_date: document.getElementById('rn-start').value, end_date: document.getElementById('rn-end').value,
+      increase_type: document.getElementById('rn-type').value, increase_value: document.getElementById('rn-val').value || 0,
+      security_deposit_amount: document.getElementById('rn-dep').value,
+      carry_over_deposit: document.getElementById('rn-carry').checked ? 1 : 0,
+    };
+  }
+
+  async function refreshRenewPreview(initial) {
+    const box = document.getElementById('rn-preview'), err = document.getElementById('rn-err');
+    err.textContent = '';
+    try {
+      const t = initial && initial.lease ? initial : await callApiWithParams('re_core', 'get_lease_renewal_preview', { name: _renewLease, ...renewParams() });
+      box.innerHTML = `<table class="table" style="width:100%;"><tbody>
+        <tr><td>${__('Term')}</td><td style="text-align:right;">${t.start_date} &rarr; ${t.end_date} (${t.duration_months} ${__('months')})</td></tr>
+        <tr><td>${__('Previous annual rent')}</td><td style="text-align:right;">${fmtMoney(t.previous_annual_rent)}</td></tr>
+        <tr><td>${__('New annual rent')}</td><td style="text-align:right;"><b>${fmtMoney(t.annual_rent)}</b> (${t.increase_percent}%)</td></tr>
+        <tr><td>${__('Total contract value')}</td><td style="text-align:right;">${fmtMoney(t.total_contract_value)}</td></tr>
+        <tr><td>${__('Security deposit')}</td><td style="text-align:right;">${fmtMoney(t.deposit.amount)} ${t.deposit.carry_over ? __('(carried over)') : __('(new)')}</td></tr></tbody></table>`;
+    } catch (e) { box.innerHTML = ''; err.textContent = e.message; }
+  }
+
+  async function createLeaseRenewal() {
+    try {
+      const r = await postApi('re_core', 'renew_lease_contract', { name: _renewLease, ...renewParams() });
+      document.getElementById('renew-lease-overlay')?.remove();
+      alert(__('Renewal draft created: ') + (r.name || r) + __('. Review and Submit it from the list.'));
+      loadLeaseContractsList();
+      loadSidebarCounts();
+    } catch (e) { document.getElementById('rn-err').textContent = e.message; }
+  }
+
   function renderLeaseContractRow(r) {
     const canSubmit = r.docstatus === 0;
     const canTerminate = r.docstatus === 1 && ['Active', 'Expiring'].includes(r.status);
+    const canRenew = r.docstatus === 1 && !r.renewed_to && ['Active', 'Expiring', 'Expired'].includes(r.status);
     return `
         <tr>
           <td class="mono">${r.name}</td>
@@ -4062,6 +4131,9 @@
             ${canSubmit ? `<button class="btn btn-primary btn-sm" onclick="submitLeaseContractFromList('${r.name}')">${__('Submit')}</button>` : ''}
             ${r.rent_schedule ? `<button class="btn btn-ghost btn-sm" onclick="viewLeaseRentSchedule('${r.name}')">${__('Rent Schedule')}</button>` : ''}
             ${r.security_deposit ? `<button class="btn btn-ghost btn-sm" onclick="viewLeaseSecurityDeposit('${r.name}')">${__('Security Deposit')}</button>` : ''}
+            ${canRenew ? `<button class="btn btn-primary btn-sm" onclick="openRenewLease('${r.name}')">${__('Renew')}</button>` : ''}
+            ${r.renewed_to ? `<span class="mono" title="${__('Renewed by')}">&rarr; ${r.renewed_to}</span>` : ''}
+            ${r.renewed_from ? `<span class="mono" title="${__('Renewal of')}">&larr; ${r.renewed_from}</span>` : ''}
             ${canTerminate ? `<button class="btn btn-ghost btn-sm" style="color:var(--red);" onclick="goToTerminateLease('${r.name}')">${__('Terminate')}</button>` : ''}
           </td>
         </tr>
