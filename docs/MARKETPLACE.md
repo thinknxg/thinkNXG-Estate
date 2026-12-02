@@ -11,7 +11,7 @@ Code: `thinknxg_estate/marketplace/` · DocTypes: `thinknxg_estate/estate_market
 | DocType | |
 |---|---|
 | Marketplace Connector Settings | Marketplace address, API key/secret, webhook secret, installation ID, lead delivery mode, publishing defaults, default agent, category and location maps |
-| Marketplace Publication | One per published Unit or Property: transaction type, status, marketplace listing and URL, moderation notes, featured level, expiry, overrides (title, price, currency, category, description), last error |
+| Marketplace Publication | One per offer (listing) of a Unit or Property, so a record that was rented or sold and offered again has several, the earlier ones *Archived*: transaction type, status, marketplace listing and URL, moderation notes, featured level, expiry, overrides (title, price, currency, category, description), last error |
 | Marketplace Lead Link | One per marketplace lead (unique UID) → RE Lead; makes intake idempotent |
 | Marketplace Category Map, Location Map | Child tables of the settings |
 | Marketplace Connector Log | Every call to and from the marketplace |
@@ -30,7 +30,13 @@ RE Lead has a **Marketplace** section (`marketplace_lead_uid`, `marketplace_list
 ## Publish
 
 * **Property / Unit form → Marketplace**: *Publish for rent*, *Publish for sale*, *Sync now*, *Feature*
-  (spends featured credits on the marketplace), *Unpublish*, *View on marketplace*.
+  (spends featured credits on the marketplace), *Unpublish*, *Refresh status*, *View on marketplace*.
+* **Offering a property again.** When a unit is Occupied (or a property Sold) the marketplace listing is archived.
+  Make it available again and press **Publish again for rent / sale**: a *new* listing is created and the
+  earlier one stays on the marketplace as history. The form lists the earlier listings. Pressing the button
+  while the record is still rented or sold changes nothing.
+* The status on the form is what the marketplace reported for that listing (on publishing, on *Refresh status*,
+  when the form opens, hourly, and by status webhook), never an assumption.
 * **Property / Unit list → Actions → Publish to marketplace (rent / sale)** for many records at once
   (the plan must include bulk publishing).
 * With *Sync Changes Automatically*, saving a published Unit or Property re-sends it when its content
@@ -57,8 +63,7 @@ ignored.
 | When | Job |
 |---|---|
 | every 15 min | `marketplace.leads.pull` (when lead delivery includes Pull) |
-| hourly | `marketplace.publisher.retry_failed` |
-| daily | `marketplace.publisher.refresh_statuses` |
+| hourly | `marketplace.publisher.retry_failed`, `marketplace.publisher.refresh_statuses` |
 
 ## Sites that used the standalone connector app
 

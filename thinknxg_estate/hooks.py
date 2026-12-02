@@ -138,6 +138,7 @@ scheduler_events = {
 	},
 	"hourly": [
 		"thinknxg_estate.marketplace.publisher.retry_failed",
+		"thinknxg_estate.marketplace.publisher.refresh_statuses",
 		"thinknxg_estate.crm.tasks.lead_sla_escalation",
 		"thinknxg_estate.crm.tasks.site_visit_reminders",
 		"thinknxg_estate.voice.tasks.post_visit_feedback_prompts",
@@ -155,8 +156,6 @@ scheduler_events = {
 		# portal
 		"thinknxg_estate.core.listing_portal_api.listing_portal.check_saved_searches",
 		"thinknxg_estate.portal.sync.backfill_all",
-		# thinkNXG Estate Marketplace
-		"thinknxg_estate.marketplace.publisher.refresh_statuses",
 		# voice & AI
 		"thinknxg_estate.voice.tasks.nightly_scoring",
 		"thinknxg_estate.voice.tasks.refresh_thread_summaries",

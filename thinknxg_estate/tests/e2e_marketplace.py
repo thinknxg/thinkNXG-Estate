@@ -79,8 +79,7 @@ def change_rent(amount=None):
 			row.amount = amount
 	unit.save(ignore_permissions=True)
 	from thinknxg_estate.marketplace import publisher
-	pub = frappe.db.get_value("Marketplace Publication", {"unit": unit.name})
-	res = publisher.sync(pub)
+	res = publisher.sync(publisher.current("Unit", unit.name))
 	frappe.db.commit()
 	print(json.dumps({"annual_rent": unit.annual_rent, "status": res.get("status"), "changed": res.get("changed"),
 	                  "listing": res.get("listing")}))
@@ -90,14 +89,46 @@ def set_occupied():
 	unit = frappe.get_doc("Unit", {"unit_no": "E2E-UNIT-1"})
 	frappe.db.set_value("Unit", unit.name, "status", "Occupied")
 	from thinknxg_estate.marketplace import publisher
-	res = publisher.sync(frappe.db.get_value("Marketplace Publication", {"unit": unit.name}))
+	res = publisher.sync(publisher.current("Unit", unit.name))
 	frappe.db.commit()
 	print(json.dumps({"status": res.get("status"), "is_public": res.get("is_public")}))
 
 
+def set_vacant():
+	unit = frappe.db.get_value("Unit", {"unit_no": "E2E-UNIT-1"})
+	frappe.db.set_value("Unit", unit, "status", "Vacant")
+	frappe.db.commit()
+	print(json.dumps({"unit": unit, "status": "Vacant"}))
+
+
+def publish_as(transaction_type="Rent", times=1):
+	"""Publish the unit (again) as a new rental or a new sale; `times` > 1 repeats the click."""
+	from thinknxg_estate.marketplace import api
+	unit = frappe.db.get_value("Unit", {"unit_no": "E2E-UNIT-1"})
+	out = []
+	for _i in range(int(times)):
+		res = api.publish("Unit", unit, transaction_type)
+		frappe.db.commit()
+		out.append({k: res.get(k) for k in ("publication", "status", "listing", "created", "error")})
+	print(json.dumps(out))
+
+
+def refresh():
+	from thinknxg_estate.marketplace import publisher
+	unit = frappe.db.get_value("Unit", {"unit_no": "E2E-UNIT-1"})
+	res = publisher.refresh(publisher.current("Unit", unit) or publisher.history("Unit", unit)[0].name)
+	frappe.db.commit()
+	print(json.dumps(res))
+
+
+def publisher_current():
+	from thinknxg_estate.marketplace import publisher
+	return publisher.current("Unit", frappe.db.get_value("Unit", {"unit_no": "E2E-UNIT-1"}))
+
+
 def feature():
 	from thinknxg_estate.marketplace import api
-	pub = frappe.db.get_value("Marketplace Publication", {"unit": frappe.db.get_value("Unit", {"unit_no": "E2E-UNIT-1"})})
+	pub = publisher_current()
 	res = api.feature(pub, "Featured Listing - 7 Days")
 	frappe.db.commit()
 	print(json.dumps({"featured_level": res.get("featured_level"), "credits_left": res.get("credits_left")}))
@@ -119,9 +150,10 @@ def pull():
 
 
 def publication_state():
-	print(json.dumps(frappe.get_all("Marketplace Publication", fields=["name", "status", "marketplace_listing",
-	                                                                   "marketplace_status", "featured_level",
-	                                                                   "last_error", "warnings"]), default=str))
+	print(json.dumps(frappe.get_all("Marketplace Publication", fields=["name", "status", "transaction_type",
+	                                                                   "marketplace_listing", "marketplace_status",
+	                                                                   "featured_level", "last_error", "warnings"],
+	                                 order_by="creation asc, name asc"), default=str))
 
 
 def complete_setup():

@@ -15420,3 +15420,23 @@ msgstr "المفتاح السري لإشعارات الويب"
 #: thinknxg_estate/estate_marketplace/doctype/marketplace_connector_settings/marketplace_connector_settings.json:49
 msgid "e.g. https://market.example.com"
 msgstr "مثال: https://market.example.com"
+
+#: thinknxg_estate/public/js/property_marketplace.js:25
+msgid "Publish again for rent"
+msgstr "انشر مجددًا للإيجار"
+
+#: thinknxg_estate/public/js/property_marketplace.js:27
+msgid "Publish again for sale"
+msgstr "انشر مجددًا للبيع"
+
+#: thinknxg_estate/public/js/property_marketplace.js:37
+msgid "Earlier marketplace listings: {0}"
+msgstr "إعلانات السوق السابقة: {0}"
+
+#: thinknxg_estate/public/js/property_marketplace.js:41
+msgid "Refresh status"
+msgstr "تحديث الحالة"
+
+#: thinknxg_estate/marketplace/api.py:122
+msgid "This property is not available (rented or sold), so nothing was published."
+msgstr "هذا العقار غير متاح (مؤجّر أو مباع)، لذلك لم يتم نشر أي شيء."

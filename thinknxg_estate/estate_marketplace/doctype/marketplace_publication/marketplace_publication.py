@@ -16,8 +16,12 @@ class MarketplacePublication(Document):
 			frappe.throw(_("Choose the property."))
 		key = {"publish": "Unit", "unit": self.unit} if self.publish == "Unit" else \
 			{"publish": "Property", "property": self.property}
-		other = frappe.db.get_value("Marketplace Publication", {**key, "name": ["!=", self.name]})
-		if other:
-			frappe.throw(_("This record is already published by {0}.").format(other))
+		if self.status != "Archived":
+			# one open offer per record; earlier, Archived offers (Sold / Rented) are history and may be many
+			other = frappe.db.get_value("Marketplace Publication", {**key, "name": ["!=", self.name],
+			                                                        "status": ["!=", "Archived"],
+			                                                        "marketplace_status": ["!=", "Archived"]})
+			if other:
+				frappe.throw(_("This record is already published by {0}.").format(other))
 		if not self.status:
 			self.status = "Draft"
