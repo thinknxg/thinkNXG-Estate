@@ -50,6 +50,17 @@ def _absolute(url):
 	return url if url.startswith(("http://", "https://")) else get_url(url)
 
 
+def availability(prop, unit, transaction_type):
+	"""(available, off_market_reason) of what is being offered. A unit that is occupied was Rented, or Sold when it
+	was offered for sale; the marketplace archives the listing for either reason."""
+	if unit:
+		occupied = unit.status == "Occupied"
+		return unit.status in AVAILABLE_UNIT, (("Sold" if transaction_type == "Sale" else "Rented") if occupied else None)
+	if prop.current_lease:
+		return False, "Rented"
+	return prop.status in (None, "", "Active"), ("Sold" if prop.status == "Sold" else None)
+
+
 def build(pub, settings=None):
 	settings = settings or frappe.get_single("Marketplace Connector Settings")
 	prop = frappe.get_doc("Property", pub.property)
@@ -65,13 +76,10 @@ def build(pub, settings=None):
 	          for i, (p, u) in enumerate((p, _absolute(p.image)) for p in photos) if u][:40]
 	if not images and prop.cover_image and _absolute(prop.cover_image):
 		images = [{"url": _absolute(prop.cover_image), "is_cover": 1}]
+	available, reason = availability(prop, unit, pub.transaction_type)
 	if unit:
-		available = unit.status in AVAILABLE_UNIT
-		reason = "Rented" if unit.status == "Occupied" else None
 		title = pub.title_override or unit.unit_title or f"{erp_type or 'Unit'} {unit.unit_no or ''} — {prop.property_name}"
 	else:
-		available = not prop.current_lease and prop.status in (None, "", "Active")
-		reason = "Rented" if prop.current_lease else ("Sold" if prop.status == "Sold" else None)
 		title = pub.title_override or prop.property_name
 	price = flt(pub.price_override) or flt(src.annual_rent)
 	period = pub.price_period or ("Total" if pub.transaction_type == "Sale" else "Per Year")

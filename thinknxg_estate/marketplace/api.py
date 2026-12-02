@@ -40,17 +40,7 @@ def receive():
 	if data.get("event") == "lead.created":
 		result = leads.intake(data)
 	elif data.get("event") == "listing.status_changed":
-		key = {"unit": data.get("source_name")} if data.get("source_doctype") == "Unit" else \
-			{"property": data.get("source_name"), "publish": "Property"}
-		pub = frappe.db.get_value("Marketplace Publication", key)
-		if pub:
-			status = {"Published": "Published", "Pending Review": "Pending Review"}.get(data.get("status"),
-			                                                                             "Not Published")
-			frappe.db.set_value("Marketplace Publication", pub, {"marketplace_status": data.get("status"),
-			                                                     "status": status,
-			                                                     "moderation_notes": data.get("notes"),
-			                                                     "expires_on": data.get("expires_on") or None})
-		result = {"publication": pub}
+		result = {"publication": _apply_status_event(data)}
 	else:
 		result = {"ignored": data.get("event")}
 	frappe.get_doc({"doctype": "Marketplace Connector Log", "direction": "Inbound", "operation": cstr(data.get("event")),
@@ -60,6 +50,27 @@ def receive():
 	if not frappe.flags.in_test:
 		frappe.db.commit()
 	return result
+
+
+def _apply_status_event(data):
+	"""A listing changed state on the marketplace. Each listing belongs to one publication; an event for a listing
+	this ERP has not recorded yet (it arrives while the publish call is still being answered) is attached to the
+	record's newest publication that has no listing."""
+	listing = data.get("marketplace_listing")
+	pub = frappe.db.get_value("Marketplace Publication", {"marketplace_listing": listing}) if listing else None
+	if not pub:
+		filters = {"unit": data.get("source_name")} if data.get("source_doctype") == "Unit" else \
+			{"property": data.get("source_name"), "publish": "Property"}
+		pub = frappe.db.get_value("Marketplace Publication", {**filters, "marketplace_listing": ["is", "not set"],
+		                                                       "status": ["!=", "Archived"]}, order_by="creation desc")
+	if not pub:
+		return None
+	updates = {"marketplace_status": data.get("status"), "status": publisher.erp_status(data.get("status")),
+	           "moderation_notes": data.get("notes"), "expires_on": data.get("expires_on") or None}
+	if listing:
+		updates.update(marketplace_listing=listing, marketplace_url=data.get("url"))
+	frappe.db.set_value("Marketplace Publication", pub, updates)
+	return pub
 
 
 @frappe.whitelist(methods=["POST"])
@@ -79,6 +90,10 @@ def test_connection():
 def publish(doctype, name, transaction_type=None):
 	_require_desk()
 	pub = publisher.get_or_create(doctype, name, transaction_type)
+	if pub.status == publisher.TERMINAL:
+		# the last offer ended and the record is still rented or sold: nothing to publish, nothing is changed
+		return {"publication": pub.name, "ok": True, "status": pub.status, "listing": pub.marketplace_listing,
+		        "warnings": [_("This property is not available (rented or sold), so nothing was published.")]}
 	pub.db_set({"status": "Queued", "auto_sync": 1})
 	result = publisher.sync(pub.name)
 	return {"publication": pub.name, **(result or {})}
@@ -103,13 +118,27 @@ def feature(publication, package):
 	return publisher.feature(publication, package)
 
 
+@frappe.whitelist(methods=["POST"])
+def refresh_status(publication):
+	"""Ask the marketplace for the listing's current state (the answer, not a guess, decides what the form shows)."""
+	_require_desk()
+	try:
+		return publisher.refresh(publication)
+	except client.HubError as e:
+		return {"changed": False, "error": cstr(e)}
+
+
 @frappe.whitelist()
 def publication_for(doctype, name):
 	_require_desk()
-	key = {"publish": "Unit", "unit": name} if doctype == "Unit" else {"publish": "Property", "property": name}
-	pub = frappe.db.get_value("Marketplace Publication", key,
-	                          ["name", "status", "marketplace_url", "marketplace_status", "featured_level",
-	                           "last_error", "expires_on"], as_dict=True)
+	fields = ["name", "status", "marketplace_url", "marketplace_status", "featured_level", "last_error", "expires_on",
+	          "marketplace_listing", "transaction_type"]
+	rows = publisher.history(doctype, name)
+	current = publisher.current(doctype, name)
+	pub = frappe.db.get_value("Marketplace Publication", current or (rows[0].name if rows else None), fields,
+	                          as_dict=True) if rows else None
 	ent = frappe.db.get_single_value("Marketplace Connector Settings", "entitlements")
-	return {"publication": pub, "enabled": cint(frappe.db.get_single_value("Marketplace Connector Settings", "enabled")),
+	return {"publication": pub, "is_open": bool(current),
+	        "history": [r for r in rows if not pub or r.name != pub.name],
+	        "enabled": cint(frappe.db.get_single_value("Marketplace Connector Settings", "enabled")),
 	        "entitlements": json.loads(ent) if ent else None}
